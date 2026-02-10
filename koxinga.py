@@ -3,9 +3,17 @@ import time
 from game_map import *
 from game_player import *
 from mythread import *
+from mahabharata_heroes import *
 from sys import exit
 
-# Mahabharata Quest - Sacred Pilgrimage Map
+# ============================================================================
+# MAHABHARATA SACRED PILGRIMAGE - Game Configuration
+# ============================================================================
+# This game represents the legendary heroes' divine journey through sacred
+# lands of ancient India, collecting divine blessings and treasures.
+# ============================================================================
+
+# Sacred Pilgrimage Map Assets
 background_image_filename = 'Image/ancient_india_map_1600x900.jpg'  # Sacred lands of ancient India
 block_image = 'Image/sacred_stone_40x27.jpg'  # Sacred pathway tiles
 block2_image = 'Image/sacred_stone_27x40.jpg'
@@ -26,12 +34,12 @@ turn5_image = 'Image/turn5_50x50.gif'
 roll_fight_image = 'Image/destiny_dice_50x48.gif'  # Destiny dice for battles
 fight_win_image = 'Image/victory_50x48.gif'  # Victory in battle
 
-# Resources for the pilgrimage
-prasad_image = 'Image/prasad_25x25.jpg'  # Prasad (temple offerings) instead of food
-gem_image = 'Image/gem_25x25.jpg'  # Gems instead of gold
-divine_weapon_image = 'Image/divine_weapon_25x25.gif'  # Divine weapons instead of cannon
+# Sacred Resources for the Pilgrimage
+prasad_image = 'Image/prasad_25x25.jpg'  # Prasad (temple offerings/blessings)
+gem_image = 'Image/gem_25x25.jpg'  # Gems (wealth/prosperity)
+divine_weapon_image = 'Image/divine_weapon_25x25.gif'  # Divine weapons (astras)
 
-# Blessed cards with sacred actions
+# Blessed Cards with Sacred Actions
 move2 = 'Image/move_move_100x50.jpg'
 move_weapon = 'Image/move_weapon_100x50.jpg'
 weapon_move = 'Image/weapon_move_100x50.jpg'
@@ -51,7 +59,7 @@ back_card3 = 'Image/back3.png'
 back_card4 = 'Image/back4.png'
 back_card5 = 'Image/back5.png'
 
-# Destiny Dice combinations
+# Destiny Dice Combinations (Sacred Destiny)
 dice_1_2 = 'Image/die-1+2.gif'
 dice_1_3 = 'Image/die-1+3.gif'
 dice_1_4 = 'Image/die-1+4.gif'
@@ -77,11 +85,13 @@ dice_6_3 = 'Image/die-6+3.gif'
 dice_6_4 = 'Image/die-6+4.gif'
 dice_6_5 = 'Image/die-6+5.gif'
 
-divine_weapon_sound = 'Sound/Cannon_Fire.wav'  # Sound for divine weapon attacks (using existing sound file)
+# Divine Weapons Sound Effect
+divine_weapon_sound = 'Sound/Cannon_Fire.wav'  # Battle sound when using divine weapons
 
 treasure_alpha = 130
 turn_alpha = 130
 
+# Load all image assets
 background = pygame.image.load(background_image_filename).convert()
 block = pygame.image.load(block_image).convert()
 block2 = pygame.image.load(block2_image).convert()
@@ -104,15 +114,17 @@ fight_win = pygame.image.load(fight_win_image).convert()
 
 treasure_b.set_alpha(treasure_alpha)
 
-# Sacred Resources (Prasad, Gems, Divine Weapons)
-prasad = pygame.image.load(prasad_image).convert()
-gem = pygame.image.load(gem_image).convert()
-divine_weapon = pygame.image.load(divine_weapon_image).convert()
+# Load Sacred Resources
+prasad = pygame.image.load(prasad_image).convert()        # Divine blessings
+gem = pygame.image.load(gem_image).convert()              # Precious wealth
+divine_weapon = pygame.image.load(divine_weapon_image).convert()  # Sacred weapons
+
+# Alpha versions for transparency effects
 prasad_alpha = pygame.image.load(prasad_image).convert()
 gem_alpha = pygame.image.load(gem_image).convert()
 divine_weapon_alpha = pygame.image.load(divine_weapon_image).convert()
 
-# Backward compatibility aliases for internal game logic
+# Backward compatibility aliases (maintains existing game logic)
 food = prasad
 gold = gem
 cannon = divine_weapon
@@ -120,7 +132,7 @@ food_alpha = prasad_alpha
 gold_alpha = gem_alpha
 cannon_alpha = divine_weapon_alpha
 
-# Blessed Cards with Sacred Actions
+# Load Blessed Cards with Sacred Actions
 mv2       = pygame.image.load(move2).convert()
 mv_weapon = pygame.image.load(move_weapon).convert()
 weapon_mv = pygame.image.load(weapon_move).convert()
@@ -140,6 +152,7 @@ back3     = pygame.image.load(back_card3).convert()
 back4     = pygame.image.load(back_card4).convert()
 back5     = pygame.image.load(back_card5).convert()
 
+# Load Destiny Dice images
 di_1_2 = pygame.image.load(dice_1_2).convert()
 di_1_3 = pygame.image.load(dice_1_3).convert()
 di_1_4 = pygame.image.load(dice_1_4).convert()
@@ -165,6 +178,7 @@ di_6_3 = pygame.image.load(dice_6_3).convert()
 di_6_4 = pygame.image.load(dice_6_4).convert()
 di_6_5 = pygame.image.load(dice_6_5).convert()
 
+# Night phase destiny dice (duplicate for dual day/night system)
 di2_1_2 = pygame.image.load(dice_1_2).convert()
 di2_1_3 = pygame.image.load(dice_1_3).convert()
 di2_1_4 = pygame.image.load(dice_1_4).convert()
@@ -201,34 +215,50 @@ fd_gd = prasad_gem
 gd_fd = gem_prasad
 ca_ca = weapon_weapon
 
+# Load audio - Victory sounds
 cannon_fire = pygame.mixer.Sound(divine_weapon_sound)
 
 draw_player_thread = mythread(1, screen, 0)
 
+# ============================================================================
+# GAME COLOR SCHEME - Hero Identification
+# ============================================================================
+# Each hero has a unique color representing their divine nature
 RED = (0xff, 0, 0)
 BLACK = (0, 0, 0)
 Dark_Blue = (0, 0, 0xaa)
-GREEN1 = (15, 96, 25)
-P1COLOR = (0, 0, 174)
-P2COLOR = (1, 98, 1)
-P3COLOR = (197, 197, 37)
-P4COLOR = (192, 2, 1)
-P5COLOR = (189, 113, 1)
-P6COLOR = (140, 184, 229)
+GREEN1 = (15, 96, 25)              # Sacred green - nature/life
 
-end_game = 0
-cannon_not_enough = 1
-click_take_item = 0
-inner_gap = 5
-cannon_sel = None
-take_sel   = None
-fight_id = None
+# Hero Player Colors
+P1COLOR = (0, 0, 174)              # Arjun - Divine Blue
+P2COLOR = (1, 98, 1)               # Krishna - Deep Green  
+P3COLOR = (197, 197, 37)           # Bhima - Gold/Yellow
+P4COLOR = (192, 2, 1)              # Nakul - Warrior Red
+P5COLOR = (189, 113, 1)            # Sahadeva - Bronze
+P6COLOR = (140, 184, 229)          # Draupadi - Light Blue
 
-start_p = random.randint(0, player_num-1)
-turn_id = start_p
+# ============================================================================
+# GAME STATE VARIABLES
+# ============================================================================
+end_game = 0                        # Flag: game ending sequence
+cannon_not_enough = 1              # Flag: insufficient divine weapons
+click_take_item = 0                # Flag: item selection in combat
+inner_gap = 5                      # Spacing constant
+cannon_sel = None                  # Selected divine weapon
+take_sel   = None                  # Selected item to take
+fight_id = None                    # Current fighter in combat
 
-fight_btn_loc  = (555, 560)
-cannon_btn_loc = (855, 560)
+# Game progression
+start_p = random.randint(0, player_num-1)  # Starting player (0-5)
+turn_id = start_p                           # Current turn player
+
+# ============================================================================
+# SCREEN LAYOUT POSITIONS
+# ============================================================================
+fight_btn_loc  = (555, 560)        # "Fight" button position
+cannon_btn_loc = (855, 560)        # "Add Weapon" button position
+
+# Hero placement positions (6 heroes around the board)
 player1_start_w = 400
 player_1_3_block_start_w = player1_start_w
 player_1_6_block_start_h = screen_height - block.get_height()
@@ -238,11 +268,19 @@ player_3_4_block_start_h = 0
 player_4_6_block_start_w = screen_width - player1_start_w - dock_num*block.get_width()
 player_5_block_start_w = screen_width - block2.get_width()
 
-dice_value1 = -1
-dice_value2 = -1
+# ============================================================================
+# GAME DICE STATES
+# ============================================================================
+dice_value1 = -1                   # Day phase destiny dice
+dice_value2 = -1                   # Night phase destiny dice
 
-# dock image location
-player_image_pos = [[[0,0], [0,0], [0,0], [0,0], [0,0]], [[0,0], [0,0], [0,0], [0,0], [0,0]], [[0,0], [0,0], [0,0], [0,0], [0,0]], [[0,0], [0,0], [0,0], [0,0], [0,0]], [[0,0], [0,0], [0,0], [0,0], [0,0]], [[0,0], [0,0], [0,0], [0,0], [0,0]]]
+# Dock item display positions for all 6 players
+player_image_pos = [[[0,0], [0,0], [0,0], [0,0], [0,0]], 
+                    [[0,0], [0,0], [0,0], [0,0], [0,0]], 
+                    [[0,0], [0,0], [0,0], [0,0], [0,0]], 
+                    [[0,0], [0,0], [0,0], [0,0], [0,0]], 
+                    [[0,0], [0,0], [0,0], [0,0], [0,0]], 
+                    [[0,0], [0,0], [0,0], [0,0], [0,0]]]
 
 main_map = [0] * map_block_num
 map_mark = [0] * map_block_num
